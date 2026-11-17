@@ -45,6 +45,7 @@ vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter", "CursorHold", "CursorHo
 
 -- Delete [No Name] buffers
 vim.api.nvim_create_autocmd("BufHidden", {
+	group = group,
 	callback = function(a)
 		if vim.api.nvim_buf_get_name(a.buf) == "" and not vim.bo[a.buf].modified and vim.bo[a.buf].buftype == "" then
 			vim.schedule(function()
@@ -56,6 +57,7 @@ vim.api.nvim_create_autocmd("BufHidden", {
 
 -- Automatically enter insert mode on switch to terminal
 vim.api.nvim_create_autocmd({ "TermOpen", "BufEnter" }, {
+	group = group,
 	pattern = "term://*",
 	callback = function()
 		vim.cmd("startinsert")

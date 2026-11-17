@@ -12,6 +12,10 @@ every executable here can be run from anywhere by name, e.g. `setup_symlinks -d`
 - `fbranch` fuzzy-finds local and remote Git branches with `fzf`, then switches
   to the selected branch (creating a local tracking branch for a remote-only
   selection).
+- `fman` fuzzy-finds man pages with `fzf` (with a preview) and opens the
+  selection.
+- `tmux-sessionizer` fuzzy-finds a project directory or running tmux session and
+  switches to it (see `configs/tmux`).
 - `setup_git` runs `git init` (if needed), then lets you multi-select templates
   from `github/gitignore` with `fzf` and appends them to `.gitignore`. The
   template list is cached in `~/.cache/setup_git`; use `-r` to refresh it and

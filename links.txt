@@ -27,8 +27,5 @@ configs/tmux-sessionizer/defaults			~/.tmux-sessionizer
 # Claude Code
 configs/claude/settings.json	~/.claude/settings.json
 
-# herdr
-configs/herdr-app	~/.config/herdr-app
-
 # Scripts
 scripts							~/.local/scripts

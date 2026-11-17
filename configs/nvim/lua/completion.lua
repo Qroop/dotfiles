@@ -1,4 +1,3 @@
--- Completion: blink.cmp menu fed by LSP, snippets, paths and buffer words.
 vim.pack.add({
 	{
 		src = "https://github.com/Saghen/blink.cmp",
@@ -12,9 +11,6 @@ require('neotab').setup({
 	tabkey = '',
 })
 
--- Returns the keys that jump past the closing pair under/next to the cursor,
--- or nil when there is nothing to tab out of (blink then falls through to a
--- plain <Tab>).
 local function tabout()
 	local pos = vim.api.nvim_win_get_cursor(0)
 	local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
@@ -27,15 +23,9 @@ local function tabout()
 	)
 end
 
--- Sources whose items should never auto-insert on selection: snippets are
--- multi-line expansions we want to review before committing, so they only
--- apply on an explicit <CR> accept. Plain text items (lsp, path, buffer)
--- still auto-insert as you arrow through them.
+-- Snippets only expand on <CR>, never while arrowing through the menu.
 local no_preview_sources = { snippets = true }
 
--- Peeks at the item a <C-j>/<C-k> move would land on and only auto-inserts
--- it if it isn't from a no_preview_sources source. Out-of-range targets
--- (deselecting at a list boundary) have no item, so auto_insert is moot.
 local function move_selection(direction)
 	return function(cmp)
 		local idx = cmp.get_selected_item_idx()
@@ -63,10 +53,7 @@ require('blink.cmp').setup({
 
 		['<CR>'] = { 'accept', 'fallback' },
 
-		-- Snippet placeholder jump first, then tab out of a closing pair,
-		-- then a plain tab. blink runs these in an <expr> mapping, where
-		-- moving the cursor is blocked by textlock, so only the (pure)
-		-- lookup happens here and the actual jump is returned as keys.
+		-- Runs in an <expr> mapping (textlock), so tabout returns keys instead of moving the cursor.
 		['<Tab>'] = { 'snippet_forward', tabout, 'fallback' },
 		['<S-Tab>'] = { 'snippet_backward', 'fallback' },
 
@@ -88,13 +75,10 @@ require('blink.cmp').setup({
 
 	completion = {
 		menu = { auto_show = true },
-		-- Nothing is selected until <C-j>/<C-k> is pressed, so a bare <CR>
-		-- still inserts a newline.
 		list = { selection = { preselect = false, auto_insert = false } },
 		documentation = { auto_show = true, auto_show_delay_ms = 200 },
 	},
 
-	-- Neovim's built-in vim.snippet engine.
 	snippets = { preset = 'default' },
 
 	sources = {
@@ -103,7 +87,5 @@ require('blink.cmp').setup({
 
 	signature = { enabled = true },
 
-	-- Prefer the prebuilt Rust matcher, but degrade to Lua with a warning
-	-- rather than erroring if the binary could not be downloaded.
 	fuzzy = { implementation = 'prefer_rust_with_warning' },
 })

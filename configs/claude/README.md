@@ -1,5 +1,5 @@
 # Claude Code
 
-User-level Claude Code settings, linked to `~/.claude/settings.json`. The hooks
-call `configs/tmux/tmux-claude-status.sh` to show Claude's state in the tmux
-window list.
+User-level Claude Code settings, linked to `~/.claude/settings.json`: default
+model and effort, a status line (model, effort, 5-hour and weekly usage with
+reset times) and the `lua-lsp` plugin.
