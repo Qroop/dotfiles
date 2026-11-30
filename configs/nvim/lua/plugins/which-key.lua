@@ -6,6 +6,7 @@ require('which-key').setup({
 		{ '<leader>q', group = 'Quickfix' },
 		{ '<leader>s', group = 'Source' },
 		{ '<leader>t', group = 'Tabpage' },
+		{ '<leader>b', group = 'Buffers' },
 	},
 	win = {
 		row = -1,
