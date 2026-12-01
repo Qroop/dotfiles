@@ -8,15 +8,6 @@ vim.api.nvim_create_autocmd("TextYankPost", {
 	end,
 })
 
-vim.api.nvim_create_autocmd("TermOpen", {
-	group = group,
-	desc = "Show line numbers in terminal buffers",
-	callback = function()
-		vim.opt_local.number = true
-		vim.opt_local.relativenumber = true
-	end,
-})
-
 vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter", "CursorHold", "CursorHoldI" }, {
 	group = group,
 	callback = function()
