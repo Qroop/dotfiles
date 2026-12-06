@@ -12,17 +12,10 @@ fcd() {
 	local dir
 	dir=$(find ~ -maxdepth 5 -type d -not -path '*/.*' 2>/dev/null | fzf "${FZF_DIR_PREVIEW_OPTS[@]}") && cd "$dir"
 }
+
 fcdh() {
 	local dir
 	dir=$(find ~ -maxdepth 5 -type d 2>/dev/null | fzf "${FZF_DIR_PREVIEW_OPTS[@]}") && cd "$dir"
-}
-ftmux() {
-	if ! tmux info >/dev/null 2>&1; then
-		tmux new-session < /dev/tty
-		return
-	fi
-	local session
-	session=$(tmux list-sessions | cut -d: -f1 | fzf) && tmux attach -t "$session" < /dev/tty
 }
 
 fzf-fcd-widget() {
@@ -41,6 +34,13 @@ zle -N fzf-fcdh-widget
 bindkey -s ^a "tmux-sessionizer\n"
 bindkey '^E' fzf-fcd-widget
 bindkey '^V' fzf-fcdh-widget
+
+clear-screen-and-scrollback() {
+	printf '\e[H\e[2J\e[3J'
+	zle reset-prompt
+}
+zle -N clear-screen-and-scrollback
+bindkey '^L' clear-screen-and-scrollback
 
 setopt PROMPT_SUBST
 PS1='%B%F{cyan}%~%b%f%F{#f34f29}$(__git_ps1 " [⎇ %s]")%f $ '

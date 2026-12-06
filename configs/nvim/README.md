@@ -46,30 +46,20 @@ changes. The label is the name set with `r`, otherwise `term` for a terminal,
 
 Terminals are regular `:terminal` buffers:
 
-- Entering a terminal buffer starts insert mode.
-- `<Esc><Esc>` leaves terminal mode.
-- `<C-w>` in terminal mode leaves terminal mode and starts a window command.
-- `<leader>|` and `<leader>-` split vertically and horizontally.
-
-## Files and navigation
+`<C-c>` (`lua/compile.lua`) prompts with `Compilation command:`, prefilled with
+the last command used this session (initially `make -k`). It saves all buffers,
+runs the command asynchronously and streams the output into a `*compilation*`
+split at the bottom (focus stays in your code). `<CR>` on a `file:line` line
+jumps to it, `q` closes the window. When the command finishes the output is also
+loaded into the quickfix list.
+Quickfix bindings live under `<leader>q` (`lua/keymaps/quickfix.lua`):
 
 | Key | Action |
 | --- | --- |
-| `<leader>e` | Toggle [oil.nvim](https://github.com/stevearc/oil.nvim) |
-| `s` / `S` | [flash.nvim](https://github.com/folke/flash.nvim) jump / treesitter jump |
-| `r` (operator) / `R` (operator, visual) | Remote flash / treesitter search |
-| `<C-s>` (command line) | Toggle flash in search |
-| `gx` | URL under the cursor opens in the browser; a path opens in Neovim |
-| `<leader>w` | Toggle wrap |
-
-Inside oil: `<Tab>` previews, `<BS>` goes to the parent, `<C-h>` toggles hidden
-files, `<C-r>` refreshes, `<Esc>` closes, `<leader>h` shows help. Simple edits
-are applied without confirmation. Columns are permissions, size and mtime, and
-[oil-git-status.nvim](https://github.com/refractalize/oil-git-status.nvim) adds
-git status signs.
-
-`<C-d>`, `<C-u>`, `n` and `N` recentre the cursor. `<Esc>` clears search
-highlight. `Q` rewraps the line (visual: the selection) with `gq`.
+| `<leader>qq` | Toggle the quickfix window |
+| `<leader>qn` / `<leader>qp` | Next / previous entry (wraps around) |
+| `<leader>qf` / `<leader>ql` | First / last entry |
+| `<leader>qo` / `<leader>qO` | Older / newer quickfix list |
 
 ## Pickers
 

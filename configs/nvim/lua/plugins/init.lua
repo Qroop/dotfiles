@@ -6,11 +6,14 @@ vim.pack.add({
 	"https://github.com/nvim-mini/mini.notify",
 	"https://github.com/nvim-mini/mini.diff",
 	"https://github.com/refractalize/oil-git-status.nvim",
+	"https://github.com/nvim-treesitter/nvim-treesitter",
+	"https://github.com/nvim-mini/mini.icons",
 	"https://github.com/MeanderingProgrammer/render-markdown.nvim",
 	"https://github.com/folke/flash.nvim",
 	"https://github.com/folke/which-key.nvim",
 	"https://github.com/nvim-lua/plenary.nvim",
 	"https://github.com/NeogitOrg/neogit",
+	"https://github.com/willothy/flatten.nvim",
 })
 
 require('plugins.oil')
@@ -19,3 +22,4 @@ require('plugins.ui')
 require('plugins.flash')
 require('plugins.which-key')
 require('plugins.neogit')
+require('plugins.flatten')
