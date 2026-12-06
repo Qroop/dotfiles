@@ -49,8 +49,11 @@ system (a Go toolchain for `gopls`, the .NET SDK for `csharp_ls`).
 ## Building
 
 `<C-c>` (`lua/compile.lua`) prompts with `Compilation command:`, prefilled with
-the last command used this session (initially `make -k`). It sets `makeprg` to
-the answer and runs `:make`, which jumps to the first error.
+the last command used this session (initially `make -k`). It saves all buffers,
+runs the command asynchronously and streams the output into a `*compilation*`
+split at the bottom (focus stays in your code). `<CR>` on a `file:line` line
+jumps to it, `q` closes the window. When the command finishes the output is also
+loaded into the quickfix list.
 Quickfix bindings live under `<leader>q` (`lua/keymaps/quickfix.lua`):
 
 | Key | Action |
