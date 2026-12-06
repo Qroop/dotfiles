@@ -95,7 +95,10 @@ fi
 log "Selecting .gitignore templates"
 load_templates
 
-mapfile -t selected < <(fzf -m --prompt="gitignore> " --header="TAB to multi-select, ENTER to confirm" < "$CACHE_FILE" || true)
+selected=()
+while IFS= read -r line; do
+	selected+=("$line")
+done < <(fzf -m --prompt="gitignore> " --header="TAB to multi-select, ENTER to confirm" < "$CACHE_FILE" || true)
 
 if [[ ${#selected[@]} -eq 0 ]]; then
 	sub_log "No templates selected, skipping"
