@@ -8,10 +8,12 @@ configs/shell/aliases				~/.aliases
 configs/shell/variables				~/.variables
 configs/shell/git-prompt.sh			~/.git-prompt.sh
 
-
 # Git
 configs/git/gitconfig				~/.gitconfig
 configs/ssh/config					~/.ssh/config
+
+# Clang
+configs/clang/clang-format			~/.clang-format
 
 # Terminal
 configs/alacritty					~/.config/alacritty
@@ -26,9 +28,6 @@ configs/tmux-sessionizer/defaults			~/.tmux-sessionizer
 
 # Claude Code
 configs/claude/settings.json	~/.claude/settings.json
-
-# herdr
-configs/herdr-app	~/.config/herdr-app
 
 # Scripts
 scripts							~/.local/scripts
