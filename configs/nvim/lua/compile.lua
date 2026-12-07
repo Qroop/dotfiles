@@ -9,7 +9,7 @@ local function get_buf()
 		return state.buf
 	end
 	local buf = vim.api.nvim_create_buf(true, true)
-	vim.api.nvim_buf_set_name(buf, "*compilation*")
+	vim.api.nvim_buf_set_name(buf, "compilation")
 	vim.bo[buf].buftype = "nofile"
 	vim.bo[buf].bufhidden = "hide"
 	vim.bo[buf].swapfile = false
@@ -76,7 +76,7 @@ local function run(cmd)
 
 	local buf = get_buf()
 	show(buf)
-	reset(buf, "-*- compilation -*-  " .. cmd .. "  [" .. vim.fn.getcwd() .. "]")
+	reset(buf, "-- compilation --  " .. cmd .. "  [" .. vim.fn.getcwd() .. "]")
 
 	local job
 	job = vim.fn.jobstart({ "sh", "-c", "exec 2>&1\n" .. cmd }, {
