@@ -1,6 +1,9 @@
 # Terminal
 tmux
 
+# SDD
+openspec
+
 # Editor
 neovim
 tree-sitter-cli
