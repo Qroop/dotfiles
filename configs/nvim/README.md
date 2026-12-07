@@ -1,50 +1,53 @@
-# Neovim
+# Neovim configuration
+Multi-file, minimal, Neovim configuration.
 
-Multi-file, minimal config. Neovim is the workspace: tabpages are the
-"windows" of a project, terminals are buffers inside those tabpages, and tmux
-only keeps the process alive and switches between projects (see
-`configs/tmux`).
+## LSP
 
-`init.lua` sets the leader (`<Space>`) and loads, in order: `options`, `lsp`,
-`colorscheme`, `plugins`, `completion`, `keymaps`, `autocommands`, `tabline`.
-Plugins are managed by the built-in `vim.pack`; revisions are pinned in
-`nvim-pack-lock.json`.
+All language tooling is managed by [mason.nvim](https://github.com/mason-org/mason.nvim)
+from inside Neovim, so nothing has to be installed through pacman/brew/`dotnet
+tool` by hand. `lua/lsp/servers/` contains server configuration,
+`lua/lsp/formatting.lua` configures tools and formatters, and
+`lua/lsp/diagnostics.lua` configures diagnostics.
 
-## Layout
-
-| Path | Contents |
+| Plugin | Role |
 | --- | --- |
-| `lua/options.lua` | Options: hard tabs (width 4), relative numbers, system clipboard, undo file, no swap file |
-| `lua/colorscheme.lua` | lackluster-mint with a few highlight overrides (green comments, dark floats) matching the tmux status bar |
-| `lua/plugins/` | `vim.pack.add` list plus one setup file per plugin |
-| `lua/completion.lua` | blink.cmp and neotab |
-| `lua/lsp/` | Mason, servers (`servers/`), formatting, diagnostics |
-| `lua/keymaps/` | Keymaps grouped by topic |
-| `lua/pickers.lua` | Custom mini.pick pickers (workspace symbols by kind, changed files, man pages) |
-| `lua/tabline.lua` | Custom tabline |
-| `lua/autocommands.lua` | Autocommands |
+| [mason.nvim](https://github.com/mason-org/mason.nvim) | Downloads servers/tools and puts them on `$PATH` |
+| [mason-lspconfig.nvim](https://github.com/mason-org/mason-lspconfig.nvim) | Installs `ensure_installed` servers and enables every installed one |
+| [nvim-lspconfig](https://github.com/neovim/nvim-lspconfig) | Base config (`cmd`, `filetypes`, root markers) per server |
+| [mason-tool-installer.nvim](https://github.com/WhoIsSethDaniel/mason-tool-installer.nvim) | Non-LSP tools (formatters) |
+| [conform.nvim](https://github.com/stevearc/conform.nvim) | Runs the formatters |
 
-## Tabpages and terminals
+Installed servers: `lua_ls`, `gopls`.
+Installed tools: every formatter in `formatters_by_ft` (`stylua`, `goimports`,
+`gofumpt`, `clang-format`, `jq`).
 
-Tabpages replace tmux windows. Each action has two bindings: `<C-t>{key}` (works
-in normal and terminal mode) and `<leader>t{key}` (normal mode).
+Per-server overrides live in `lua/lsp/servers/<server>.lua` and are merged on
+top of nvim-lspconfig's defaults. `lua_ls` enables codelens and inlay hints,
+and `gopls` enables semantic tokens. C# has no language server; it is only
+formatted.
 
-| Key | Action |
+### Adding a language
+
+1. Add the server name to `servers` in `lua/lsp/servers/init.lua`.
+2. Create `lua/lsp/servers/<server>.lua` returning a table of overrides.
+3. Optionally add a formatter to `formatters_by_ft` in
+   `lua/lsp/formatting.lua`; Mason installs it automatically.
+
+Restart Neovim and Mason installs whatever is missing.
+
+### Commands
+
+| Command | Action |
 | --- | --- |
-| `1`-`9` | Go to tabpage N (`<A-1>`-`<A-9>` also work in normal and terminal mode) |
-| `n` / `N` | New tabpage / new tabpage before the current one |
-| `t` | New tabpage with a terminal |
-| `c` / `o` | Close tabpage / close all other tabpages |
-| `l` / `h` | Next / previous tabpage |
-| `L` / `H` | Move tabpage right / left |
-| `r` | Rename tabpage |
-| `<C-t>` / `<leader>` | Last accessed tabpage (`<C-t><C-t>`, `<leader>t<leader>`) |
+| `:Mason` | Installer UI — see what is installed, install/update/remove |
+| `:MasonToolsUpdate` | Update the tools from `mason-tool-installer` |
+| `:ConformInfo` | Which formatters apply to the current buffer |
+| `:checkhealth mason` | Check Mason's own prerequisites |
 
-The tabline shows `N: label`, with ` +` when any window in the tab has unsaved
-changes. The label is the name set with `r`, otherwise `term` for a terminal,
-`dir/` for oil, or the file name.
+Mason only downloads the servers; the runtimes they need must exist on the
+system (a Go toolchain for `gopls`).
 
-Terminals are regular `:terminal` buffers:
+## Building
 
 `<C-c>` (`lua/compile.lua`) prompts with `Compilation command:`, prefilled with
 the last command used this session (initially `make -k`). It saves all buffers,
@@ -63,108 +66,91 @@ Quickfix bindings live under `<leader>q` (`lua/keymaps/quickfix.lua`):
 
 ## Pickers
 
-[mini.pick](https://github.com/nvim-mini/mini.pick) and `mini.extra` open at the
-bottom of the screen. In a picker, `<C-j>`/`<C-k>` move, `<C-s>`/`<C-v>`/`<C-t>`
-open the choice in a split / vsplit / tabpage.
+`mini.pick` and `mini.extra` provide the picker interface. Their configuration
+lives in `lua/plugins/mini.lua`; all general pickers are grouped under
+`<leader>f`.
 
 | Key | Action |
 | --- | --- |
 | `<leader>ff` / `<leader><leader>` | Files |
-| `<leader>fb` / `<leader>fo` | Open buffers / recent files |
-| `<leader>fg` / `<leader>fr` | Live grep / resume previous picker |
-| `<leader>fl` / `<leader>fm` | Lines in the buffer / marks |
+| `<leader>fb` / `<leader>fo` | Open buffers / recently opened files |
+| `<leader>fg` / `<leader>fF` / `<leader>fr` | Live grep / live grep in filtered files / resume the previous picker |
 | `<leader>fh` / `<leader>fk` / `<leader>fC` | Help tags / keymaps / Ex commands |
-| `<leader>fH` / `<leader>fO` / `<leader>fR` | Command history / options / registers |
-| `<leader>fM` / `<leader>fs` | Man pages / spelling suggestions |
-| `<leader>fd` | Diagnostics |
 | `<leader>fc` / `<leader>fp` / `<leader>fv` | Workspace classes and types / procedures / variables |
+| `<leader>fd` / `<leader>fl` / `<leader>fm` | Diagnostics / lines in the current buffer / marks |
+| `<leader>fs` / `<leader>fM` | Spelling suggestions / man pages |
 | `<leader>fB` / `<leader>fD` / `<leader>fG` | Git branches / changed files / commits |
+| `<leader>fH` / `<leader>fO` / `<leader>fR` | Command history / options / registers |
 
-The class, procedure and variable pickers filter `workspace/symbol` results by
-symbol kind, so they depend on the attached server.
+The class/type, procedure, and variable pickers are backed by
+`workspace/symbol`, so their coverage depends on the attached language server.
+`go` and `gO` continue to list symbols in the current file and across the
+workspace without filtering.
 
-## LSP, formatting and building
+## Formatting
 
-[mason.nvim](https://github.com/mason-org/mason.nvim) installs everything from
-inside Neovim; the runtimes (a Go toolchain for `gopls`) must exist on the
-system.
-
-- Servers: `lua_ls` and `gopls`, listed in `lua/lsp/servers/init.lua`. A server
-  can have overrides in `lua/lsp/servers/<name>.lua` (`gopls` enables semantic
-  tokens, `lua_ls` enables code lenses and inlay hints).
-- Formatters, in `lua/lsp/formatting.lua`: `stylua` (Lua), `goimports` +
-  `gofumpt` (Go), `clang-format` (C#). conform.nvim runs them and falls back to
-  the language server for other filetypes. Mason installs whatever is listed.
-- Diagnostics are shown as virtual text.
-- C# has no language server; it is only formatted and built.
-
-To add a language: add the server to `lua/lsp/servers/init.lua`, add an
-override file if needed, and add formatters to `formatters_by_ft`.
-
-| Key | Action |
-| --- | --- |
-| `gd` / `gi` / `gr` | Definition / implementation / references (picker) |
-| `go` / `gO` | Document / workspace symbols (picker) |
-| `ga` / `gn` | Code action / rename |
-| `gf` | Format buffer or selection |
-| `<leader>d` / `<leader>q` | Line diagnostics float / diagnostics to location list |
-| `<C-c>` | `:make` (`go build` in Go buffers, `dotnet build` in C# buffers) |
-| `<leader>M` | `:Mason` |
-
-The default `gr*` mappings are removed. `gt` is left to the built-in
-next-tabpage.
+`gf` formats the buffer (or selection in visual mode) through conform:
+`stylua` for Lua, `goimports` + `gofumpt` for Go, `clang-format` for C# and
+`jq --tab` for JSON. Filetypes without a
+configured formatter fall back to the language server's own formatter, so `gf`
+keeps working everywhere.
 
 ## Completion
 
-[blink.cmp](https://github.com/Saghen/blink.cmp), pinned to `1.*` so it can
-fetch its prebuilt fuzzy matcher (`:checkhealth blink` shows which matcher is
-used). Sources: LSP, path, snippets
-([friendly-snippets](https://github.com/rafamadriz/friendly-snippets) through
-`vim.snippet`) and buffer words. The menu and documentation open
-automatically, nothing is preselected, and there is no LLM completion.
+Completion is handled by [blink.cmp](https://github.com/Saghen/blink.cmp)
+(configured in `lua/completion.lua`), which merges these sources into a single
+menu:
+
+- **LSP** — from the servers enabled in `lua/lsp/servers/init.lua`
+- **Snippets** — Neovim's built-in `vim.snippet` engine with the
+  [friendly-snippets](https://github.com/rafamadriz/friendly-snippets) collection
+- **Path** and **buffer** words
+
+There is deliberately no LLM-based completion in this config.
+
+### Keys
 
 | Key | Action |
 | --- | --- |
-| `<C-j>` / `<C-k>` | Select next / previous item (snippets are only expanded on accept) |
-| `<CR>` | Accept the selected item, otherwise a normal newline |
-| `<Tab>` / `<S-Tab>` | Next / previous snippet placeholder; `<Tab>` otherwise jumps out of a closing `)`, `]`, `}`, `"`, `'` ([neotab.nvim](https://github.com/kawre/neotab.nvim)), otherwise inserts a tab |
-| `<C-space>` | Open the menu / toggle documentation |
+| _(automatic)_ | The menu opens as you type |
+| `<C-j>` / `<C-k>` | Select next / previous item |
+| `<CR>` | Accept the selected item (plain newline if nothing is selected) |
+| `<Tab>` | Jump to next snippet placeholder, otherwise tab out of a closing pair (`)`, `]`, `}`, `"`, `'`), otherwise insert a tab |
+| `<S-Tab>` | Jump to previous snippet placeholder |
+| `<C-space>` | Open menu / toggle documentation |
 | `<C-e>` | Hide the menu |
-| `<C-b>` / `<C-f>` | Scroll documentation (inside tmux, `<C-f>` is the tmux prefix) |
+| `<C-b>` / `<C-f>` | Scroll the documentation window |
 
-Command-line completion uses `<C-j>`/`<C-k>` and the arrow keys.
+### Setup
 
-## Git, markdown and the rest
+- blink.cmp is pinned to the `1.*` release range so `vim.pack` checks out a tag,
+  which lets blink download its prebuilt Rust fuzzy matcher. If the download
+  fails it falls back to the Lua matcher with a warning; `:checkhealth blink`
+  shows which one is in use.
 
-- `<leader>g` opens [Neogit](https://github.com/NeogitOrg/neogit) in the current
-  window. Pickers use mini.pick, and `<C-t>` is unbound in its status buffer so
-  the tabpage keys keep working.
-- [mini.diff](https://github.com/nvim-mini/mini.diff) shows changes against the
-  git index in the sign column.
-- [render-markdown.nvim](https://github.com/MeanderingProgrammer/render-markdown.nvim)
-  renders Markdown buffers in normal mode and shows raw text while inserting.
-  `<leader>m` toggles it.
-- `mini.pairs` closes brackets and quotes, and `mini.notify` shows
-  notifications (LSP progress is off).
-- [which-key.nvim](https://github.com/folke/which-key.nvim) shows pending keys
-  at the bottom of the screen. Groups: `<leader>f` Find, `<leader>s` Source,
-  `<leader>t` Tabpage.
+## Tabout
 
-## Autocommands
+[neotab.nvim](https://github.com/kawre/neotab.nvim) moves the cursor past a
+closing quote/bracket when `<Tab>` is pressed next to one. It is configured in
+`lua/completion.lua` with an empty `tabkey`, so `<Tab>` stays owned by
+blink.cmp, which calls `require('neotab').tabout()` after trying a snippet
+jump. `mini.pairs` still inserts the closing character; neotab only jumps over
+it.
 
-- Yanked text is highlighted.
-- `checktime` runs on focus, buffer enter and cursor hold, so files changed on
-  disk (for example by Claude Code) reload.
-- Unmodified `[No Name]` buffers are deleted when hidden.
-- Terminals show line numbers and start in insert mode.
-- `makeprg` is set per filetype (see above).
+## Git signs
 
-## Reloading
+[mini.diff](https://github.com/nvim-mini/mini.diff) shows added/changed/deleted
+lines against the git index in the sign column. In oil,
+[oil-git-status.nvim](https://github.com/refractalize/oil-git-status.nvim)
+shows each file's git status (index and working tree) in a two-character sign
+column. Both are set up in `lua/plugins/`.
 
-`<leader>s{key}` re-requires one module and `<leader>ss` all of them: `k`
-keymaps, `o` options, `a` autocommands, `l` lsp, `c` colorscheme, `C`
-completion, `p` plugins.
+## Markdown
 
-## Plugins
+Markdown rendering is handled by
+[render-markdown.nvim](https://github.com/MeanderingProgrammer/render-markdown.nvim)
+(configured in `lua/plugins/ui.lua`).
 
-Update with `:lua vim.pack.update()`. The lockfile is tracked in git.
+- It is enabled for Markdown buffers only.
+- It uses the plugin's default modal behavior, so rendered Markdown shows in
+  normal mode and the raw text is shown while editing in insert mode.
