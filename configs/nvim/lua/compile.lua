@@ -24,16 +24,15 @@ end
 local function show(buf)
 	local win = vim.fn.bufwinid(buf)
 	if win ~= -1 then
+		vim.api.nvim_set_current_win(win)
 		return win
 	end
-	local prev = vim.api.nvim_get_current_win()
 	vim.cmd("botright 12split")
 	win = vim.api.nvim_get_current_win()
 	vim.api.nvim_win_set_buf(win, buf)
 	vim.wo[win].number = false
 	vim.wo[win].relativenumber = false
 	vim.wo[win].wrap = false
-	vim.api.nvim_set_current_win(prev)
 	return win
 end
 

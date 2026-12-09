@@ -19,7 +19,7 @@ tool` by hand. `lua/lsp/servers/` contains server configuration,
 
 Installed servers: `lua_ls`, `gopls`.
 Installed tools: every formatter in `formatters_by_ft` (`stylua`, `goimports`,
-`gofumpt`, `clang-format`, `jq`).
+`gofumpt`, `csharpier`, `jq`).
 
 Per-server overrides live in `lua/lsp/servers/<server>.lua` and are merged on
 top of nvim-lspconfig's defaults. `lua_ls` enables codelens and inlay hints,
@@ -52,7 +52,7 @@ system (a Go toolchain for `gopls`).
 `<C-c>` (`lua/compile.lua`) prompts with `Compilation command:`, prefilled with
 the last command used this session (initially `make -k`). It saves all buffers,
 runs the command asynchronously and streams the output into a `compilation`
-split at the bottom (focus stays in your code). `<CR>` on a `file:line` line
+split at the bottom and moves focus to it. `<CR>` on a `file:line` line
 jumps to it, `q` closes the window. When the command finishes the output is also
 loaded into the quickfix list.
 Quickfix bindings live under `<leader>q` (`lua/keymaps/quickfix.lua`):
@@ -90,7 +90,7 @@ workspace without filtering.
 ## Formatting
 
 `gf` formats the buffer (or selection in visual mode) through conform:
-`stylua` for Lua, `goimports` + `gofumpt` for Go, `clang-format` for C# and
+`stylua` for Lua, `goimports` + `gofumpt` for Go, `csharpier` for C# and
 `jq --tab` for JSON. Filetypes without a
 configured formatter fall back to the language server's own formatter, so `gf`
 keeps working everywhere.
