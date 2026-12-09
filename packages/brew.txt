@@ -4,6 +4,9 @@ tmux
 # SDD
 openspec
 
+# C#/.NET
+azure-dev
+
 # Editor
 neovim
 tree-sitter-cli
