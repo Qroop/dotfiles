@@ -1,7 +1,7 @@
 local formatters_by_ft = {
 	lua = { 'stylua' },
 	go = { 'goimports', 'gofumpt' },
-	cs = { 'clang-format' },
+	cs = { 'csharpier' },
 	json = { 'jq' }
 }
 

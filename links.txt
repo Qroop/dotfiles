@@ -15,6 +15,9 @@ configs/ssh/config					~/.ssh/config
 # Clang
 configs/clang/clang-format			~/.clang-format
 
+# CSharpier
+configs/csharpier/csharpierrc.yaml	~/.csharpierrc.yaml
+
 # Terminal
 configs/alacritty					~/.config/alacritty
 
